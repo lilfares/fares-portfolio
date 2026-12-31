@@ -2,6 +2,12 @@
 
 A responsive, single-page portfolio showcasing my Information Systems background, independent software and business applications, integration projects, and SAUDIA internship.
 
+## Live portfolio
+
+[faresalshehri.vercel.app](https://faresalshehri.vercel.app/)
+
+The `main` branch is connected to Vercel Hobby for automatic production deployments.
+
 ## View locally
 
 Open `index.html` in any modern web browser. No dependencies, build step or API credentials are required.

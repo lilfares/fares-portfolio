@@ -4,7 +4,7 @@
   const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
   const labels = {
     en:{pending:'Pending',ready:'Ready',duplicate:'Duplicate',sent:'Previously sent',invalid:'Invalid',scan:'Checking',complete:'Complete: 3 ready / 3 skipped',initial:'Ready to check 6 sample contacts',pause:'Pause motion',play:'Play motion'},
-    ar:{pending:'بانتظار الفحص',ready:'جاهز',duplicate:'مكرر',sent:'أُرسل سابقًا',invalid:'غير صالح',scan:'جاري الفحص',complete:'اكتمل الفحص: 3 جاهزة / 3 مستبعدة',initial:'جاهز لفحص 6 عناوين تجريبية',pause:'إيقاف الحركة',play:'تشغيل الحركة'}
+    ar:{pending:'بانتظار الفحص',ready:'جاهز',duplicate:'مكرر',sent:'أُرسل سابقًا',invalid:'غير صالح',scan:'جارٍ فحص العنوان',complete:'اكتمل الفحص: 3 صالحة و3 مستبعدة',initial:'6 عناوين افتراضية جاهزة للفحص',pause:'إيقاف الحركة مؤقتًا',play:'استئناف الحركة'}
   };
   const input=[
     {email:'hr@northstar.example',company:'Northstar Demo'},
@@ -15,12 +15,15 @@
     {email:'work@oasis.example',company:'Oasis Demo'}
   ], prior=new Set(['careers@atlas.example']);
   const flows=[
-    {en:['Need','Code','App','Turn a business requirement into a usable application.','Explore the procurement project ↗'],ar:['احتياج','كود','تطبيق','أحوّل احتياجات الأعمال إلى تطبيق عملي.','استعرض مشروع المشتريات ↗'],href:'#procurement'},
-    {en:['API','Data','Flow','Connect systems and avoid repetitive manual work.','Explore CareerPilot ↗'],ar:['واجهة','بيانات','سير العمل','أربط الأنظمة والبيانات لأقلل المهام المتكررة.','استعرض CareerPilot ↗'],href:'#careerpilot'},
-    {en:['Research','Rules','Design','Translate user insights into clear requirements and solutions.','Explore Modkharat ↗'],ar:['بحث','متطلبات','تصميم','أحوّل رؤى المستخدمين إلى متطلبات وحلول واضحة.','استعرض مدخرات ↗'],href:'#modkharat'}
+    {en:['Need','Code','App','Turn a business requirement into a usable application.','Explore the procurement project ↗'],ar:['متطلبات','برمجة','تطبيق','تحويل متطلبات الأعمال إلى تطبيقات عملية قابلة للاستخدام.','استعراض نظام المشتريات ↖'],href:'#procurement'},
+    {en:['API','Data','Flow','Connect systems and avoid repetitive manual work.','Explore CareerPilot ↗'],ar:['تكامل','بيانات','أتمتة','ربط الأنظمة والبيانات لتقليل الإجراءات اليدوية المتكررة.','استعراض CareerPilot ↖'],href:'#careerpilot'},
+    {en:['Research','Rules','Design','Translate user insights into clear requirements and solutions.','Explore Modkharat ↗'],ar:['بحث','متطلبات','تصميم','تحويل نتائج دراسة المستخدمين إلى متطلبات وحلول واضحة.','استعراض مدخرات ↖'],href:'#modkharat'}
   ];
   let lang='en',results=null,draftOpen=false,running=false,processed=0,animateIndex=-1,timer=null,runVersion=0,flowIndex=0,paused=reduce;
   const translatable=[...document.querySelectorAll('[data-ar]')].map(el=>({el,en:el.textContent,ar:el.dataset.ar}));
+  const translatedAttrs=[...document.querySelectorAll('[data-ar-label],[data-ar-alt]')].flatMap(el=>
+    [['aria-label','arLabel'],['alt','arAlt']].filter(([attr,key])=>el.dataset[key]!==undefined)
+      .map(([attr,key])=>({el,attr,en:el.getAttribute(attr),ar:el.dataset[key]})));
   function normalize(s){return String(s).trim().toLowerCase()}
   function classify(){
     const seen=new Set();
@@ -57,7 +60,10 @@
     $('draft-area').hidden=!draftOpen;
     if(draftOpen){
       const first=results?.find(r=>r.status==='ready');
-      if(first)$('sample-draft').textContent='To: '+normalize(first.email)+'\nSubject: Business applications opportunities\n\nDear '+first.company+' team,\nI am interested in opportunities involving business applications and system integration. My experience with SQL and API-driven projects may be relevant to your team.\n\nThis is a fictional preview only.';
+      const draft=$('sample-draft');
+      draft.dir=lang==='ar'?'rtl':'ltr';
+      if(first&&lang==='ar')draft.textContent='إلى: '+normalize(first.email)+'\nالموضوع: فرص العمل في تطبيقات الأعمال\n\nالسادة فريق '+first.company+'،\nأهتم بالفرص المتعلقة بتطوير تطبيقات الأعمال وتكامل الأنظمة، ولدي خبرة تطبيقية في مشاريع قواعد البيانات والواجهات البرمجية.\n\nهذه مسودة افتراضية للتوضيح فقط.';
+      else if(first)draft.textContent='To: '+normalize(first.email)+'\nSubject: Business applications opportunities\n\nDear '+first.company+' team,\nI am interested in opportunities involving business applications and system integration. My experience with SQL and API-driven projects may be relevant to your team.\n\nThis is a fictional preview only.';
     }else $('sample-draft').textContent='';
   }
   function reset(){
@@ -94,6 +100,8 @@
   function language(next){
     lang=next==='ar'?'ar':'en';document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
     for(const t of translatable)t.el.textContent=t[lang];
+    for(const t of translatedAttrs)t.el.setAttribute(t.attr,t[lang]);
+    document.title=lang==='ar'?'فارس الشهري | الملف المهني':'Fares Al-Shehri — Portfolio';
     $('lang-en').setAttribute('aria-pressed',String(lang==='en'));$('lang-ar').setAttribute('aria-pressed',String(lang==='ar'));
     try{localStorage.setItem('fares-portfolio-lang',lang)}catch(_){}
     setFlow(flowIndex);updatePause();render();
@@ -101,9 +109,16 @@
   $('lang-en').addEventListener('click',()=>language('en'));$('lang-ar').addEventListener('click',()=>language('ar'));
   $('run-demo').addEventListener('click',runDemo);$('reset-demo').addEventListener('click',reset);
   $('preview-draft').addEventListener('click',()=>{if(!running&&results?.some(r=>r.status==='ready')){draftOpen=!draftOpen;animateIndex=-1;render()}});
-  flowTabs.forEach((tab,i)=>tab.addEventListener('click',()=>{paused=true;updatePause();setFlow(i,true)}));
-  $('motion-toggle').addEventListener('click',()=>{paused=!paused;updatePause();if(!paused)setFlow(flowIndex+1,true)});
-  setInterval(()=>{if(!paused&&!document.hidden)setFlow(flowIndex+1,true)},4300);
+  // Choosing a workflow must not pause page motion; give the selected item a full cycle.
+  let flowTimer=null;
+  function scheduleFlow(){
+    clearTimeout(flowTimer);
+    if(paused)return;
+    flowTimer=setTimeout(()=>{if(!document.hidden)setFlow(flowIndex+1,true);scheduleFlow()},4300);
+  }
+  flowTabs.forEach((tab,i)=>tab.addEventListener('click',()=>{setFlow(i,true);scheduleFlow()}));
+  $('motion-toggle').addEventListener('click',()=>{paused=!paused;updatePause();scheduleFlow()});
+  scheduleFlow();
   let saved='en';try{saved=localStorage.getItem('fares-portfolio-lang')||'en'}catch(_){}
   language(saved);$('year').textContent=String(new Date().getFullYear());
 
@@ -113,9 +128,10 @@
   function showImage(i){
     galleryIndex=(i+images.length)%images.length;
     const a=images[galleryIndex],picture=a.querySelector('img');
-    $('gallery-title').textContent=picture.alt||'Project image';
+    const title=picture.alt||(lang==='ar'?'صورة المشروع':'Project image');
+    $('gallery-title').textContent=title;
     $('gallery-image').setAttribute('src',a.getAttribute('href'));
-    $('gallery-image').setAttribute('alt',picture.alt||'Project image');
+    $('gallery-image').setAttribute('alt',title);
     $('gallery-original').setAttribute('href',a.getAttribute('href'));
     $('gallery-count').textContent=(galleryIndex+1)+' / '+images.length;
     $('gallery-image').classList.remove('gallery-slide');
@@ -131,9 +147,9 @@
     $('gallery-next').addEventListener('click',()=>showImage(galleryIndex+1));
     dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
     dialog.addEventListener('close',()=>opener?.focus());
-    dialog.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){e.preventDefault();showImage(galleryIndex-1)}if(e.key==='ArrowRight'){e.preventDefault();showImage(galleryIndex+1)}});
+    dialog.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){e.preventDefault();showImage(galleryIndex+(lang==='ar'?1:-1))}if(e.key==='ArrowRight'){e.preventDefault();showImage(galleryIndex+(lang==='ar'?-1:1))}});
     $('gallery-image').addEventListener('touchstart',e=>{touchX=e.changedTouches[0].clientX;touchY=e.changedTouches[0].clientY},{passive:true});
-    $('gallery-image').addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-touchX,dy=e.changedTouches[0].clientY-touchY;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.5)showImage(galleryIndex+(dx<0?1:-1))},{passive:true});
+    $('gallery-image').addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-touchX,dy=e.changedTouches[0].clientY-touchY;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.5)showImage(galleryIndex+(dx<0?1:-1)*(lang==='ar'?-1:1))},{passive:true});
   }
   const nav=[...document.querySelectorAll('header nav a')],sections=nav.map(a=>document.querySelector(a.hash));
   function active(){

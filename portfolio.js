@@ -15,9 +15,9 @@
     {email:'work@oasis.example',company:'Oasis Demo'}
   ], prior=new Set(['careers@atlas.example']);
   const flows=[
-    {en:['Need','Code','App','Turn a business requirement into a usable application.','Explore the procurement project ↗'],ar:['متطلبات','برمجة','تطبيق','تحويل متطلبات الأعمال إلى تطبيقات عملية قابلة للاستخدام.','استعراض نظام المشتريات ↖'],href:'#procurement'},
-    {en:['API','Data','Flow','Connect systems and avoid repetitive manual work.','Explore CareerPilot ↗'],ar:['تكامل','بيانات','أتمتة','ربط الأنظمة والبيانات لتقليل الإجراءات اليدوية المتكررة.','استعراض CareerPilot ↖'],href:'#careerpilot'},
-    {en:['Research','Rules','Design','Translate user insights into clear requirements and solutions.','Explore Modkharat ↗'],ar:['بحث','متطلبات','تصميم','تحويل نتائج دراسة المستخدمين إلى متطلبات وحلول واضحة.','استعراض مدخرات ↖'],href:'#modkharat'}
+    {en:['Need','Code','App','Turn a business requirement into a usable application.','Explore the procurement project'],ar:['متطلبات','برمجة','تطبيق','تحويل متطلبات الأعمال إلى تطبيقات عملية قابلة للاستخدام.','استعراض نظام المشتريات'],href:'#procurement'},
+    {en:['API','Data','Flow','Connect systems and avoid repetitive manual work.','Explore CareerPilot'],ar:['تكامل','بيانات','أتمتة','ربط الأنظمة والبيانات لتقليل الإجراءات اليدوية المتكررة.','استعراض CareerPilot'],href:'#careerpilot'},
+    {en:['Research','Rules','Design','Translate user insights into clear requirements and solutions.','Explore Modkharat'],ar:['بحث','متطلبات','تصميم','تحويل نتائج دراسة المستخدمين إلى متطلبات وحلول واضحة.','استعراض مدخرات'],href:'#modkharat'}
   ];
   let lang='en',results=null,draftOpen=false,running=false,processed=0,animateIndex=-1,timer=null,runVersion=0,flowIndex=0,paused=reduce;
   const translatable=[...document.querySelectorAll('[data-ar]')].map(el=>({el,en:el.textContent,ar:el.dataset.ar}));

@@ -34,7 +34,7 @@
     $('demo-rows').replaceChildren();
     const rows=results||input.map(row=>({...row,status:'pending'}));
     for(const row of rows){
-      const wrapper=document.createElement('div'); wrapper.className='demo-row';
+      const wrapper=document.createElement('div'); wrapper.className='demo-row'+(results?' classified':'');
       const email=document.createElement('span'); email.className='demo-email'; email.textContent=row.email;
       const badge=document.createElement('span'); badge.className='pill '+row.status; badge.textContent=labels[lang][row.status];
       wrapper.append(email,badge); $('demo-rows').append(wrapper);
@@ -42,6 +42,7 @@
     const count=results?.filter(r=>r.status==='ready').length??0;
     $('demo-total').textContent=String(input.length);
     $('demo-ready').textContent=results?String(count):'—';
+    for(const id of ['demo-ready','demo-skipped']){const el=$(id);if(results)el.classList.add('updated');else el.classList.remove('updated')}
     $('demo-skipped').textContent=results?String(input.length-count):'—';
     $('preview-draft').disabled=!results||count===0;
     $('draft-area').hidden=!draftOpen;
@@ -76,5 +77,24 @@
     if(window.scrollY+window.innerHeight>=document.documentElement.scrollHeight-12)winner=nav.length-1;
     nav.forEach((a,i)=>i===winner?a.setAttribute('aria-current','location'):a.removeAttribute('aria-current'));
   }
-  addEventListener('scroll',active,{passive:true});addEventListener('resize',active);active();
+
+  const progress=document.querySelector('.reading-progress');
+  function updateProgress(){
+    if(!progress)return;
+    const max=document.documentElement.scrollHeight-innerHeight;
+    const fraction=max>0?Math.max(0,Math.min(1,window.scrollY/max)):0;
+    progress.style.transform='scaleX('+fraction+')';
+  }
+  function onScroll(){active();updateProgress()}
+  addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll);onScroll();
+  const reduce=window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!reduce && 'IntersectionObserver' in window){
+    const targets=[...document.querySelectorAll('.section-head,.project,.timeline article,.capabilities article,.contact')];
+    const observer=new IntersectionObserver(entries=>{
+      for(const entry of entries){if(entry.isIntersecting){entry.target.classList.add('revealed');observer.unobserve(entry.target)}}
+    },{threshold:.06,rootMargin:'0px 0px 22px 0px'});
+    for(const target of targets){target.classList.add('reveal');observer.observe(target)}
+    for(const group of document.querySelectorAll('.timeline,.capabilities'))[...group.children].forEach((el,i)=>el.dataset.delay=String(Math.min(i,3)));
+    document.documentElement.classList.add('motion-ready');
+  }
 })();

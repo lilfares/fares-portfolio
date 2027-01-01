@@ -37,7 +37,13 @@
         <div class="identity-top"><span class="mini-mark">FA.</span><span class="status"><span></span><span data-ar="متاح للعمل">Open to work</span></span></div>
         <p class="identity-label" data-ar="المجال الذي أجمع فيه مهاراتي">WHERE TECH MEETS BUSINESS</p>
         <p class="identity-title" data-ar="من المتطلبات إلى الحل العملي.">From requirements to working solutions.</p>
-        <div class="identity-tags"><span data-ar="تطوير البرمجيات">Software development</span><span data-ar="تكامل الأنظمة">Systems integration</span><span data-ar="تحليل الأعمال والنظم">Business & systems analysis</span></div>
+        <div class="hero-explorer" aria-label="Explore my capabilities">
+  <div class="explorer-head"><span data-ar="استكشف طريقة عملي">EXPLORE MY WORKFLOW</span><button id="motion-toggle" type="button" class="motion-toggle" aria-pressed="false" data-ar="إيقاف الحركة">Pause motion</button></div>
+  <div class="flow-tabs" role="group" aria-label="Capabilities"><button type="button" class="flow-tab active" data-flow="0" aria-pressed="true" data-ar="أبني">Build</button><button type="button" class="flow-tab" data-flow="1" aria-pressed="false" data-ar="أربط">Connect</button><button type="button" class="flow-tab" data-flow="2" aria-pressed="false" data-ar="أحلل">Analyze</button></div>
+  <div class="hero-network" aria-hidden="true"><span class="network-node"><b id="flow-a">Need</b></span><span class="network-wire"><i></i></span><span class="network-node"><b id="flow-b">Code</b></span><span class="network-wire"><i></i></span><span class="network-node"><b id="flow-c">App</b></span></div>
+  <p class="flow-note" id="flow-note">Turn a business requirement into a usable application.</p>
+  <a class="flow-evidence" id="flow-link" href="#procurement">Explore the procurement project ↗</a>
+</div>
       </div>
       <div class="identity-grid">
         <div class="fact-card"><span data-ar="التعليم">EDUCATION</span><strong>KAU</strong><p data-ar="بكالوريوس نظم معلومات • 2026">B.Sc. Information Systems · 2026</p></div>
@@ -47,6 +53,7 @@
       </div>
     </aside>
   </section>
+  <div class="tech-rail" aria-label="Skills demonstrated in my projects"><div class="rail-inner"><span class="rail-caption" data-ar="أدوات أستخدمها">TOOLS I WORK WITH</span><div class="rail-window"><div class="rail-track" aria-hidden="true"><div class="rail-set"><span>Python</span><i>✦</i><span>SQL</span><i>✦</i><span>REST API</span><i>✦</i><span>Oracle APEX</span><i>✦</i><span>Angular</span><i>✦</i><span>FastAPI</span><i>✦</i><span>SQLite</span><i>✦</i><span>React Native</span><i>✦</i><span>Requirements</span><i>✦</i></div><div class="rail-set"><span>Python</span><i>✦</i><span>SQL</span><i>✦</i><span>REST API</span><i>✦</i><span>Oracle APEX</span><i>✦</i><span>Angular</span><i>✦</i><span>FastAPI</span><i>✦</i><span>SQLite</span><i>✦</i><span>React Native</span><i>✦</i><span>Requirements</span><i>✦</i></div></div></div></div></div>
   <section id="work" class="wrap section">
     <header class="section-head"><div><span class="section-num">01 / <span data-ar="المشاريع">PROJECTS</span></span><h2 data-ar="أعمالي ومشاريعي">Work in practice.</h2></div><p data-ar="أربعة مشاريع، كل واحد منها يوضح طريقة مختلفة في حل المشكلات.">Four projects, four ways of solving practical problems. Explore the evidence behind each one.</p></header>
 
@@ -66,7 +73,7 @@
           <h4 id="demo-title" data-ar="جرّب منع التكرار بنفسك">Try duplicate detection.</h4>
           <p data-ar="استورد بيانات تجريبية، وشاهد كيف يقارن النظام العناوين بسجل المراسلات. لا يتصل بالبريد ولا يرسل شيئًا.">Use fictional contacts to see how records are checked against a Sent history. This is a simplified simulation; no Gmail, API keys or real messages.</p>
           <div class="demo-metrics" aria-live="polite"><div><span data-ar="السجلات">Input</span><strong id="demo-total">6</strong></div><div><span data-ar="مستبعد">Skipped</span><strong id="demo-skipped">—</strong></div><div><span data-ar="جاهز">Ready</span><strong id="demo-ready">—</strong></div></div>
-          <div class="demo-table"><div class="demo-table-head"><span data-ar="العنوان التجريبي">Sample address</span><span data-ar="الحالة">Status</span></div><div id="demo-rows"></div></div>
+          <div class="demo-scan"><div class="scan-status" id="demo-stage" role="status">Ready to check 6 sample contacts</div><div class="scan-meter" aria-hidden="true"><i id="scan-fill"></i></div></div><div class="demo-table"><div class="demo-table-head"><span data-ar="العنوان التجريبي">Sample address</span><span data-ar="الحالة">Status</span></div><div id="demo-rows"></div></div>
           <div class="demo-actions"><button class="button demo-run" id="run-demo" type="button" data-ar="فحص العناوين">Run duplicate check</button><button class="small-btn" id="reset-demo" type="button" data-ar="إعادة ضبط">Reset</button></div>
           <div id="draft-area" class="draft-area" hidden><p data-ar="مسودة محاكاة لاختبار الفكرة فقط.">Illustrative draft preview (not sent).</p><div id="sample-draft"></div></div>
           <button id="preview-draft" type="button" class="small-btn preview-btn" disabled data-ar="عرض مسودة تجريبية">Preview a sample draft</button>
@@ -132,5 +139,6 @@ END</code></pre><p data-ar="الأولوية لحالة السداد، حتى ل
   </section>
 </main>
 <footer class="wrap footer"><span>© <span id="year">2027</span> Fares Al-Shehri</span><a href="#home" data-ar="العودة للأعلى ↑">Back to top ↑</a></footer>
+<dialog id="gallery-dialog" class="gallery-dialog" aria-labelledby="gallery-title"><div class="gallery-head"><div><p class="gallery-kicker" data-ar="معرض المشاريع">PROJECT GALLERY</p><h3 id="gallery-title">Project image</h3></div><button type="button" id="gallery-close" class="gallery-close" aria-label="Close gallery">×</button></div><div class="gallery-stage"><button type="button" id="gallery-prev" class="gallery-arrow" aria-label="Previous image">‹</button><img id="gallery-image" alt=""><button type="button" id="gallery-next" class="gallery-arrow" aria-label="Next image">›</button></div><div class="gallery-bottom"><span id="gallery-count"></span><a id="gallery-original" href="images/careerpilot-current.jpg" target="_blank" rel="noopener" data-ar="فتح الصورة الأصلية ↗">Open original ↗</a></div></dialog>
 </body>
 </html>

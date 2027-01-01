@@ -28,3 +28,6 @@ html[dir=rtl] .reading-progress{transform-origin:right center}html[dir=rtl] .rea
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}.motion-ready .reveal{opacity:1;transform:none}}
 .motion-ready .reveal.revealed:is(.timeline article,.capabilities article):hover{transform:translateY(-4px)}
 @media(prefers-reduced-motion:reduce){.motion-ready .reveal.revealed:is(.timeline article,.capabilities article):hover{transform:none}}
+/* Keep the animated decoration clear of the availability label. */
+.identity-card:before{display:none}.status>span:first-child{animation:status-pulse 2.8s ease-out infinite}
+@keyframes status-pulse{0%,100%{box-shadow:0 0 0 0 #a4f4d600}40%{box-shadow:0 0 0 6px #a4f4d633}}

@@ -1,0 +1,80 @@
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const input = [
+    {email:'hr@northstar.example',company:'Northstar Demo'},
+    {email:'jobs@cedar.example',company:'Cedar Demo'},
+    {email:'HR@NORTHSTAR.EXAMPLE',company:'Northstar Demo'},
+    {email:'careers@atlas.example',company:'Atlas Demo'},
+    {email:'not-an-email',company:'Invalid example'},
+    {email:'work@oasis.example',company:'Oasis Demo'},
+  ];
+  const prior = new Set(['careers@atlas.example']);
+  const labels = {
+    en: {pending:'Pending',ready:'Ready',duplicate:'Duplicate',sent:'Previously sent',invalid:'Invalid'},
+    ar: {pending:'بانتظار الفحص',ready:'جاهز',duplicate:'مكرر',sent:'أُرسل سابقًا',invalid:'غير صالح'}
+  };
+  let lang='en', results=null, draftOpen=false;
+  const translatable=[...document.querySelectorAll('[data-ar]')].map(el=>({el,en:el.textContent,ar:el.dataset.ar}));
+  function normalize(s){return String(s).trim().toLowerCase()}
+  function classify(){
+    const seen = new Set();
+    return input.map(record => {
+      const email=normalize(record.email);
+      let status;
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) status='invalid';
+      else if(seen.has(email)) status='duplicate';
+      else if(prior.has(email)) status='sent';
+      else status='ready';
+      if(status!=='invalid') seen.add(email);
+      return {...record,status};
+    });
+  }
+  function render(){
+    $('demo-rows').replaceChildren();
+    const rows=results||input.map(row=>({...row,status:'pending'}));
+    for(const row of rows){
+      const wrapper=document.createElement('div'); wrapper.className='demo-row';
+      const email=document.createElement('span'); email.className='demo-email'; email.textContent=row.email;
+      const badge=document.createElement('span'); badge.className='pill '+row.status; badge.textContent=labels[lang][row.status];
+      wrapper.append(email,badge); $('demo-rows').append(wrapper);
+    }
+    const count=results?.filter(r=>r.status==='ready').length??0;
+    $('demo-total').textContent=String(input.length);
+    $('demo-ready').textContent=results?String(count):'—';
+    $('demo-skipped').textContent=results?String(input.length-count):'—';
+    $('preview-draft').disabled=!results||count===0;
+    $('draft-area').hidden=!draftOpen;
+    if(draftOpen){
+      const first=results?.find(r=>r.status==='ready');
+      if(first)$('sample-draft').textContent='To: '+normalize(first.email)+'\nSubject: Business applications opportunities\n\nDear '+first.company+' team,\nI am interested in opportunities involving business applications and system integration. My experience with SQL and API-driven projects may be relevant to your team.\n\nThis is a fictional preview only.';
+    }else $('sample-draft').textContent='';
+  }
+  function language(next){
+    lang=next==='ar'?'ar':'en';
+    document.documentElement.lang=lang;
+    document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+    for(const t of translatable)t.el.textContent=t[lang];
+    $('lang-en').setAttribute('aria-pressed',String(lang==='en'));
+    $('lang-ar').setAttribute('aria-pressed',String(lang==='ar'));
+    try{localStorage.setItem('fares-portfolio-lang',lang)}catch(_){}
+    render();
+  }
+  $('lang-en').addEventListener('click',()=>language('en'));
+  $('lang-ar').addEventListener('click',()=>language('ar'));
+  $('run-demo').addEventListener('click',()=>{results=classify();draftOpen=false;render()});
+  $('reset-demo').addEventListener('click',()=>{results=null;draftOpen=false;render()});
+  $('preview-draft').addEventListener('click',()=>{if(results?.some(r=>r.status==='ready')){draftOpen=!draftOpen;render()}});
+  let saved='en';try{saved=localStorage.getItem('fares-portfolio-lang')||'en'}catch(_){}
+  language(saved);
+  $('year').textContent=String(new Date().getFullYear());
+  const nav=[...document.querySelectorAll('header nav a')];
+  const sections=nav.map(a=>document.querySelector(a.hash));
+  function active(){
+    let winner=null;
+    for(let i=0;i<sections.length;i++)if(sections[i].getBoundingClientRect().top<160)winner=i;
+    if(window.scrollY+window.innerHeight>=document.documentElement.scrollHeight-12)winner=nav.length-1;
+    nav.forEach((a,i)=>i===winner?a.setAttribute('aria-current','location'):a.removeAttribute('aria-current'));
+  }
+  addEventListener('scroll',active,{passive:true});addEventListener('resize',active);active();
+})();
